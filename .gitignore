@@ -4,3 +4,5 @@ __pycache__/
 data/tiles_spod/
 *.pkl
 *.npy
+scripts/cloud_secrets.json
+scripts/cloud_ssh.py

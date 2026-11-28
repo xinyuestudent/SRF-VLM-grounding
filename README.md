@@ -42,9 +42,25 @@ python scripts/detection_grounding_eval.py --n 100
 
 脚本内的 `/root/...` 绝对路径按你的部署位置调整;`detection_grounding_eval.py` 的 pkl 路径常量 `PKL` 指向第 2 步的输出。
 
+## ROS2 集成(SRF-on-ROS2)
+
+检测模型作为 ROS2 感知节点的最简实现(推理服务化,VM 零深度学习依赖):
+
+```
+VM (ROS2 Jazzy)                                  云端 GPU 实例
+├─ hsi_sim_pub   SPOD cube 回放 → /hsi/image_raw (32FC30) + /hsi/frame_idx
+├─ srf_detector  frame_idx → HTTP /infer → /srf/detections (String JSON: 计数/类别/框/分数)
+└─ tunnel_fwd.py paramiko 隧道(VM:18020 → 云端:8020),推理跑在云端已配对环境中
+```
+
+- 实测:端到端单帧往返 **0.16s**(tunnel + GPU 推理);节点以 `systemd --user` 常驻(ssh 断开不死)
+- 诚实边界:Gazebo 无 HSI 相机,感知输入用 SPOD cube 回放源(接口与未来真实 HSI 相机一致)
+- 启动与观察命令:`ros2/launch_all.sh`
+
 ## 目录
 
 ```
+ros2/     specdetr_service.py(推理服务) srf_ros2_node.py(双角色节点) tunnel_fwd.py(隧道) launch_all.sh
 scripts/  render_spod.py(渲染) detection_grounding_eval.py(A/B 评测+判分) run_v03_test.sh(推理包装)
 data/     detection_grounding_results.json(逐条结果)
 ```
